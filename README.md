@@ -1,5 +1,7 @@
 # DermaLens
 
+**[Buka aplikasi di Streamlit](https://dermalens-umm.streamlit.app/)**
+
 Dashboard Streamlit untuk penelitian **Klasifikasi Penyakit Kulit Menggunakan Arsitektur ConvNeXt dan Explainable Artificial Intelligence** oleh Tegar Reski Pratama dan Agus Eko Minarno, Universitas Muhammadiyah Malang. [Kapsul Code Ocean 5886613](https://codeocean.com/capsule/5886613/tree) dapat diakses sesuai status publikasi dan izin kapsul.
 
 ## Menjalankan aplikasi
