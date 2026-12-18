@@ -1,0 +1,54 @@
+/* Model evaluation */
+#dl .ev-select{font-size:12px;color:var(--muted);padding:4px 0}
+#dl .ev-select.on,#dl .ev-select:hover{color:var(--fg);font-weight:750}
+#dl main .overflow+.notice,#dl main .actions+.notice,#dl .ev-class+.notice{margin-top:18px}
+#dl .ev-scroll{max-width:100%;overflow:auto;margin:10px 0 15px}
+#dl .ev-plot{width:100%;height:auto;display:block;min-width:620px;font-size:13px}
+#dl .ev-plot text{font-family:Jakarta,sans-serif}
+#dl .ev-plot rect{transition:opacity .2s}
+#dl .ev-plot rect:hover{opacity:1;stroke:var(--fg)}
+#dl dialog:has(.evExpanded){width:min(1250px,96vw)}
+#dl .evExpanded{overflow:auto}
+#dl .evExpanded svg{max-height:73vh;min-width:750px}
+#dl .ev-pairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:19px 0}
+#dl .ev-pairs>div{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--inner)}
+#dl .ev-pairs h3{font-size:14px}
+#dl .ev-pairs strong,#dl .ev-detail strong{font-size:24px;letter-spacing:-.04em;color:var(--violet);display:block;margin:7px 0}
+#dl .ev-legend{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;font-size:12px}
+#dl .ev-class{display:grid;gap:3px}
+#dl .ev-class .classbar{grid-template-columns:minmax(220px,33%) minmax(40px,1fr) 50px;min-height:38px;gap:14px;padding:5px 10px;font-size:13px}
+#dl .ev-class .classbar i{height:10px}
+#dl .ev-class .classbar:hover{background:var(--inner);border-radius:9px}
+#dl .ev-layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(270px,1fr);gap:17px}
+#dl .ev-matrix{display:grid;grid-template-columns:20px repeat(10,minmax(0,1fr));gap:5px;text-align:center;align-items:center;width:100%;font-size:12px;color:var(--muted)}
+#dl .ev-matrix button{justify-content:center;aspect-ratio:1.05;min-height:32px;line-height:1.1;border-radius:7px;min-width:0;font-size:clamp(11px,.9vw,15px)}
+#dl .ev-matrix button:hover,#dl .ev-matrix button[aria-pressed=true]{outline:2px solid var(--fg);outline-offset:1px}
+#dl .ev-cell-label{padding:12px;background:var(--inner);min-height:66px;color:var(--fg);font-size:12px;margin:14px 0;border-radius:12px}
+#dl .ev-detail h2{margin:16px 0 4px}
+#dl .ev-index button{font-size:12px;color:var(--muted);display:flex;width:100%;padding:7px 9px;border-radius:7px}
+#dl .ev-index button.current,#dl .ev-index button:hover{background:var(--tint);color:var(--fg)}
+#dl .ev-index button b{width:16px;color:var(--violet)}
+#dl .ev-slider{display:flex;align-items:center;gap:24px;background:var(--inner);border-radius:12px;padding:12px 18px;margin-bottom:18px}
+#dl .ev-slider label{min-width:50%;font-size:13px}
+#dl #ev-point{flex:1;min-width:0;width:100%;padding:0;accent-color:var(--violet)}
+#dl #curveSVG{cursor:crosshair;max-height:560px}
+#dl .ev-slider small{font-size:12px;margin-top:6px}
+@media(max-width:1120px){
+#dl .ev-layout{grid-template-columns:1fr}
+#dl .ev-layout .stack{display:grid;grid-template-columns:1fr 1fr}
+#dl .ev-matrix button{aspect-ratio:auto;height:48px}
+}
+@media(max-width:700px){
+#dl .ev-class .classbar{grid-template-columns:1fr auto;font-size:12px;gap:6px;padding:8px 0}
+#dl .ev-class .classbar i{grid-row:2;grid-column:1/-1;height:6px}
+#dl .ev-legend,#dl .ev-pairs,#dl .ev-layout .stack{grid-template-columns:1fr}
+#dl .ev-slider{flex-direction:column;align-items:stretch;gap:5px}
+#dl .ev-matrix{gap:3px;grid-template-columns:13px repeat(10,minmax(0,1fr))}
+#dl .ev-matrix button{font-size:clamp(8px,2.45vw,12px);height:clamp(30px,7vw,42px);border-radius:4px}
+#dl .ev-index{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#dl .ev-index .section{grid-column:1/-1}
+#dl .ev-index button{font-size:11px;padding:7px 3px;gap:5px}
+#dl .ev-index button b{width:10px;flex:none}
+#dl .ev-scroll{scrollbar-width:thin;scrollbar-color:var(--muted) var(--inner)}
+#dl .ev-scroll:after{content:"Geser grafik ke samping untuk melihat seluruh sumbu.";color:var(--muted);font-size:11px}
+}

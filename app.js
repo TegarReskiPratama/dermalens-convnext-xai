@@ -1,5 +1,5 @@
 export default function({parentElement, data}){
-const {tables:D,media}=data
+const {tables:D}=data
 const root=parentElement.querySelector('#dl')
 const icons={
 home:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
@@ -17,178 +17,309 @@ check:'m4 12 5 5L20 6',external:'M13 3h8v8M21 3 11 13M9 5H4v15h15v-5',
 chev:'m9 6 6 6-6 6',folder:'M3 5h7l2 2h9v13H3z',globe:'M2 12h20M12 2q-8 10 0 20 8-10 0-20M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0'}
 const ic=(k,size=18)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[k]}"/></svg>`
 const logo=`<svg class="mark" width="38" height="38" viewBox="0 0 40 40" fill="none" aria-hidden="true">${[0,60,120].map((a,i)=>`<ellipse cx="20" cy="20" rx="9" ry="17" transform="rotate(${a} 20 20)" stroke="${['#cdbdff','#99a6ff','#67e6cf'][i]}" stroke-width="2.3"/>`).join('')}<circle cx="20" cy="20" r="3" fill="#eef1ff"/></svg>`
-const nav=[
- ['home','Ringkasan','Kinerja klasifikasi','Hasil uji internal pada 3.961 citra kulit dari 10 kelas.'],
- ['chart','Perbandingan','Perbandingan model','Empat konfigurasi diuji pada kumpulan citra internal yang sama.'],
- ['matrix','Matriks kesalahan','Matriks kesalahan','Pilih sel untuk menelusuri pasangan label acuan dan prediksi.'],
- ['globe','Uji eksternal','Uji eksternal','20 citra dermoskopi ISIC berlisensi CC0 yang terpisah dari uji internal.'],
- ['layers','Explainable AI','Di balik prediksi','Grad-CAM++, LIME, dan Partition SHAP pada dua contoh eksternal A2.'],
- ['book','Metodologi','Metodologi penelitian','Rancangan eksperimen, sumber data, dan batas interpretasi.']
-]
 const keys=['A1','A2','B1','B2'], cls=D.class_counts, short=['Dermatitis atopik','Karsinoma sel basal','Lesi mirip keratosis','Eksema','Nevus melanositik','Melanoma','Psoriasis dkk.','Keratosis seboroik dkk.','Tinea dkk.','Kutil dkk.']
 const amount=n=>Number(n).toLocaleString('id-ID'), dec=(n,p=4)=>n==null?'—':Number(n).toFixed(p).replace('.',','),pct=(n,p=2)=>dec(100*n,p)+'%'
 const m=id=>D.comparison_models.find(d=>d.model===id), by=(key,id=model)=>D[key].filter(d=>d.model===id)
-const desc=id=>(id[0]==='B'?'Guard':'Original')+' · '+(id[1]==='1'?'Head-only':'Fine-tuning parsial')
-const png=file=>'data:image/png;base64,'+media[file]
-let page=0,model='A2',metric='f1',focus=5,unit='n',row=5,col=5,sample='ISIC_0000002',filter='all',explain=1,xgroup='all'
 const opts=(entries,current)=>Object.entries(entries).map(([k,v])=>`<option value="${k}" ${String(current)===k?'selected':''}>${v}</option>`).join('')
 const btn=(act,txt,style='',tip='')=>`<button type="button" data-do="${act}" class="${style}" ${tip?'aria-label="'+tip+'" title="'+tip+'"':''}>${txt}</button>`
 const chip=(s,c='')=>`<span class="chip ${c}">${s}</span>`
-const table=(headers,rows)=>`<div class="overflow"><table><thead><tr>${headers.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(rr=>`<tr>${rr.map(cell=>`<td>${cell}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
+const table=(headers,rows)=>`<div class="overflow" tabindex="0" role="region" aria-label="Tabel data"><table><thead><tr>${headers.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(rr=>`<tr>${rr.map(cell=>`<td>${cell}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
 const title=(name,sub='',right='')=>`<div class="section"><div><h2>${name}</h2>${sub?`<p>${sub}</p>`:''}</div>${right}</div>`
 const notice=(txt,extra='')=>`<div class="notice ${extra}">${ic('info',18)}<div>${txt}</div></div>`
 const segment=(list,key,active,labels=list)=>`<div class="segment">${list.map((k,i)=>btn(key+':'+k,labels[i],active===k?'selected':'')).join('')}</div>`
-const wave=`<svg class="wave" aria-hidden="true" viewBox="0 0 300 120" preserveAspectRatio="none">${Array.from({length:17},(_,i)=>`<path d="M0 ${110+i*3} C 80 ${65-i*2},145 ${185-i*6},230 ${65+i*2} S280 ${40+i*2},320 ${10+i*4}" stroke="currentColor" opacity=".19" fill="none" stroke-width=".8"/>`).join('')}</svg>`
-function cards(data){return `<div class="cards">${data.map(([k,n,v,s],i)=>`<article class="kpi k${i}">${wave}<div class="kname">${ic(k,19)}${n}</div><strong>${v}</strong><small>${s}</small></article>`).join('')}</div>`}
-function header(){
- return `<div class="heading"><div><h1>${nav[page][2]}</h1><p>${nav[page][3]}</p></div>${page<4?`<div class="choice"><span>Model</span>${segment(keys,'model',model)}</div>`:''}</div>`
-}
-function overview(){
- const a=m(model), ext=by('external_comparison')[0]
- const scores=by('per_class').sort((a,b)=>b[metric]-a[metric])
- const metricNames={f1:'F1-score',precision:'Presisi',recall:'Recall',roc_auc_ovr:'ROC AUC'}
- return cards([['target','Akurasi',pct(a.accuracy),amount(a.correct)+' prediksi benar'],['layers','F1 makro',dec(a.macro_f1),'Rerata 10 kelas'],['pulse','ROC AUC',dec(a.roc_auc_ovr_macro),'Makro · satu lawan semua'],['spark','Akurasi top-3',pct(a.top3_accuracy),'Label ada di 3 skor teratas']])+`
- <div class="split"><article class="box byclass">${title('Kinerja per kelas','Pilih kelas untuk memeriksa kesalahan.',`<select aria-label="Metrik per kelas" id="metric">${opts(metricNames,metric)}</select>`)}
- <div class="bars">${scores.map((o,i)=>btn('class:'+o.class_id,`<span>${short[o.class_id]}</span><i><b style="--val:${o[metric]*100}%;animation-delay:${i*28}ms"></b></i><strong>${dec(o[metric])}</strong>`,'bar',o.name+' · '+metricNames[metric]+' '+dec(o[metric]))).join('')}</div>
- <div class="legend"><span class="dot"></span>${model} · ${desc(model)}<span class="right">Skala 0–1</span></div></article>
- <div class="stack"><article class="box compare">${title('Akurasi model','Uji internal',btn('page:1',ic('arrow'),'icon','Buka perbandingan'))}
- <div class="columns"><div class="axis">${[100,75,50,25,0].map(n=>`<span>${n}%</span>`).join('')}</div>${keys.map(k=>btn('model:'+k,`<i style="height:${m(k).accuracy*100}%"><b>${pct(m(k).accuracy)}</b></i><span>${k}</span>`,k===model?'active':'','Pilih model '+k)).join('')}</div></article>
- <article class="box extcard"><div class="line">${ic('globe',19)}<h2>Uji eksternal</h2>${chip('Eksploratif','orange')}</div>
- <p><b>${ext.correct} dari 20</b> prediksi ${model} benar. Seluruh 10 melanoma terlewat pada sampel ISIC ini.</p>
- ${btn('page:3','Jelajahi kasus '+ic('arrow',16),'link')}</article></div></div>`
-}
-function comparison(){
- const a=m(model), pair=model[0]+(model[1]==='1'?'2':'1'), gap=100*(a.accuracy-m(pair).accuracy)
- return `<article class="box">${title('Peringkat validasi','Urutan ditentukan oleh F1 makro validasi sebelum membuka hasil uji.',chip('Internal'))}
- ${table(['Model','Konfigurasi','Epoch','F1 validasi','Akurasi uji','F1 makro uji','AUC uji'],D.comparison_models.map(d=>[btn('model:'+d.model,d.model,d.model===model?'model current':'model'),desc(d.model),d.epoch,dec(d.val_macro_f1),pct(d.accuracy),dec(d.macro_f1),dec(d.roc_auc_ovr_macro)]))}
- ${notice(`<b>${model} · ${desc(model)}</b> memperoleh akurasi ${dec(Math.abs(gap),2)} poin persentase lebih ${gap>0?'tinggi':'rendah'} dari ${pair}. Keduanya memakai kondisi ${a.condition} yang sama. A2 dipilih karena meraih F1 validasi tertinggi.`)}</article>
- <article class="box">${title('Rincian metrik uji','Panjang batang menunjukkan skor dari 0 hingga 1.')}
- ${table(['Metrik',...keys],Object.entries({accuracy:'Akurasi',balanced_accuracy:'Recall makro',macro_precision:'Presisi makro',macro_f1:'F1 makro',weighted_f1:'F1 tertimbang',top3_accuracy:'Akurasi top-3',roc_auc_ovr_macro:'ROC AUC makro'}).map(([k,v])=>[v,...keys.map(id=>`<div class="cellbar ${id===model?'here':''}">${dec(m(id)[k])}<i style="width:${m(id)[k]*100}%"></i></div>`)]))}
- </article>${notice('Head-only hanya melatih kepala klasifikasi. Fine-tuning parsial juga menyesuaikan sebagian backbone. Guard membatasi fitur menggunakan masker yang disusun dari data latih untuk menguji kemungkinan pengaruh watermark.')}`
-}
-function confusion(){
- const mat=by('confusion_matrices'), scores=by('per_class'), r=mat.find(o=>o.actual===row), total=cls[row].test, n=r['pred_'+col], score=scores.find(d=>d.class_id===row)
- return `<div class="matrixLayout"><article class="box">${title('Acuan ↓  ·  Prediksi →','Angka di tepi menunjukkan indeks kelas.',segment(['n','pct'],'unit',unit,['Jumlah','Persen']))}
- <div class="overflow"><div class="gridmat"><span></span>${short.map((s,i)=>`<span title="${s}">${i}</span>`).join('')}
- ${mat.map(d=>`<span title="${cls[d.actual].name}">${d.actual}</span>`+short.map((s,i)=>{
- const v=d['pred_'+i],p=v/cls[d.actual].test
- return `<button data-do="cell:${d.actual}-${i}" aria-label="${short[d.actual]} diprediksi ${s} · ${v} citra" title="${short[d.actual]} → ${s} · ${v}" class="${row===d.actual&&col===i?'picked':''}" style="background:rgba(${d.actual===i?'107,202,180':'171,147,255'},${v?.09+Math.sqrt(p)*.8:.035});color:${p>.38?'#121723':v?'#f8f6ff':'#8e92ac'}">${unit==='n'?v:(v?p<.01?'&lt;1%':pct(p,0):'0%')}</button>`}).join('')).join('')}</div></div>
- <div class="legend"><span class="dot green"></span>Benar<span class="dot"></span>Salah<span class="right">Warna per baris</span></div></article>
- <div class="stack"><article class="box detail">${chip(n===0?'Tidak ada kasus':row===col?'Sesuai acuan':'Salah klasifikasi',n===0?'':row===col?'mint':'orange')}<h2>${short[row]} → ${short[col]}</h2><strong>${amount(n)} / ${amount(total)}</strong><p>${pct(n/total)} dari seluruh citra berlabel ${short[row]} diprediksi sebagai ${short[col]}.</p>
- <div class="legend">Presisi ${dec(score.precision)} · Recall ${dec(score.recall)}</div></article>
- <article class="box index">${title('Indeks kelas')}${short.map((s,i)=>btn('class:'+i,`<span>${i}</span> ${s}`,i===row?'chosen':'',cls[i].name)).join('')}</article></div></div>
- <article class="box">${title('Laporan klasifikasi · '+model,'Metrik dihitung per kelas pada 3.961 citra internal.')}${table(['Kelas','Citra','Presisi','Recall','F1','AUC'],scores.map(d=>[d.name,amount(d.support),dec(d.precision),dec(d.recall),dec(d.f1),dec(d.roc_auc_ovr)]))}</article>`
-}
 
-function external(){
- const ext=by('external_comparison')[0], rows=by('external_predictions')
- const pool=rows.filter(p=>filter==='all'||(filter==='miss'?!p.correct:String(p.truth)===filter))
- if(!pool.some(p=>p.isic_id===sample))sample=pool[0].isic_id
- const d=pool.find(x=>x.isic_id===sample), info=D.manifest.find(i=>i.isic_id===sample)
- const top=short.map((s,i)=>[s,d['p'+i],i]).sort((a,b)=>b[1]-a[1])
- return `<article class="box case"><div class="mini">${[['Benar',ext.correct+' / 20'],['Akurasi',pct(ext.accuracy,0)],['Nevus benar',ext.nevus_correct+' / 10'],['Melanoma benar',ext.melanoma_correct+' / 10']].map(([s,v])=>`<div><small>${s}</small><strong>${v}</strong></div>`).join('')}</div>
- ${notice('Keempat model melewatkan seluruh melanoma eksternal. Jumlah sampel kecil dan hanya ada dua kelas acuan. Hasil ini tidak dapat digeneralisasi ke penggunaan klinis.','warn')}</article>
- <div class="split gallery"><article class="box">${title('Galeri ISIC',pool.length+' citra · Pilih foto untuk melihat prediksi.',`<select id="filter" aria-label="Filter galeri">${opts({all:'Semua citra',4:'Nevus',5:'Melanoma',miss:'Prediksi salah'},filter)}</select>`)}
- <div class="photos">${pool.map(p=>btn('sample:'+p.isic_id,`<img src="${png(p.isic_id+'_thumb.png')}" alt="${p.isic_id}"><span class="${p.correct?'ok':''}">${ic(p.correct?'check':'close',13)}</span>`,p.isic_id===sample?'picked':'',p.isic_id+' · '+short[p.truth]+' → '+short[p.predicted])).join('')}</div>
- <div class="legend"><span class="dot green"></span>Benar<span class="dot pink"></span>Salah</div></article>
- <article class="box caseinfo"><div class="sample"><img src="${png(sample+'_thumb.png')}" alt="Citra terpilih"><div>${chip(d.correct?'Benar':'Salah klasifikasi',d.correct?'mint':'orange')}<h2>${sample}</h2><a href="${info.source_url}" rel="noopener noreferrer" target="_blank">ISIC Archive · CC0 ${ic('external',13)}</a></div></div>
- <p>Acuan <b>${cls[d.truth].name}</b></p><p>Prediksi ${model} <b>${cls[d.predicted].name}</b></p>
- <h3>Skor softmax tertinggi</h3>${top.slice(0,3).map(([s,p])=>`<div class="prob"><span>${s}</span><b>${p>0&&p<.0001?'&lt;0,01%':pct(p)}</b><i><b style="--val:${p*100}%"></b></i></div>`).join('')}
- <p>Skor tinggi tetap bisa salah. Model memilih satu dari sepuluh kelas.</p>
- ${D.external_xai_examples.some(v=>v.isic_id===sample)?btn('ex:'+sample,'Buka penjelasan A2 '+ic('arrow',15),'link'):''}</article></div>
- <article class="box">${title('Ringkasan eksternal','Setiap model memakai 20 foto yang sama, tanpa penyesuaian ulang.')}
- ${table(['Model','Benar','Akurasi','Nevus benar','Melanoma benar'],D.external_comparison.map(x=>[x.model,x.correct+'/20',pct(x.accuracy,0),x.nevus_correct+'/10',x.melanoma_correct+'/10']))}
- ${notice('Sumber, pencahayaan, dan tekstur citra dapat berbeda dari kumpulan internal. Pergeseran distribusi merupakan dugaan yang perlu diuji lebih lanjut.','')}</article>`
+Object.assign(icons,{
+  flow:'M8 5h9a4 4 0 0 1 0 8H7a3 3 0 0 0 0 6h9M8 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M16 16h6v6h-6z',
+  db:'M3 6a9 4 0 1 0 18 0 9 4 0 1 0-18 0M3 6v12c0 5 18 5 18 0V6M3 12c0 5 18 5 18 0',
+  shield:'M12 2l9 4v6q0 6-9 10-9-4-9-10V6zM8 12l3 3 5-6',
+  tune:'M4 6h6m4 0h6M4 12h10m4 0h2M4 18h2m4 0h10M10 4v4m6 2v4M8 16v4',
+  compare:'M3 4h18v16H3zM12 4v16M6 14V9m12 1v5',
+  dot:'M6 5h14M6 12h14M6 19h14M2 5h.5M2 12h.5M2 19h.5',
+  curve:'M3 3v18h18M6 17q0-11 14-12M9 16l1-1m3-3 1-1m3-3 1-1',
+  eye:'M2 12q10-17 20 0-10 17-20 0zM9 12a3 3 0 1 1 6 0 3 3 0 1 1-6 0',
+  user:'M4 21a8 7 0 0 1 16 0M8 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0',
+  theme:'M2 12a10 10 0 1 1 20 0 10 10 0 1 1-20 0M12 2v20M16 6v12M19 9v6',
+  panel:'M3 4h18v16H3zM9 4v16M17 9l-3 3 3 3',
+  expand:'M8 3H3v5m13-5h5v5M8 21H3v-5m13 5h5v-5',
+  git:'M9 21v-4l1-2c-4 0-7-2-7-6 0-1 0-3 2-4L5 2l4 2q3-1 6 0l4-2v3q2 2 2 4c0 4-3 6-7 6l1 2v4M9 19H6c-3 0-2-3-5-3'
+})
+const groups=['Ikhtisar riset','Pengembangan model','Evaluasi model','Explainable AI','Dokumentasi']
+const pages={
+ home:[0,'home','Beranda','Ringkasan penelitian'],
+ pipeline:[0,'flow','Alur penelitian','Dari citra ke penjelasan'],
+ dataset:[0,'db','Eksplorasi dataset','Eksplorasi dataset'],
+ architecture:[1,'layers','Arsitektur','Arsitektur ConvNeXt-Tiny'],
+ guard:[1,'shield','Watermark Guard','Analisis Watermark Guard'],
+ config:[1,'tune','Konfigurasi','Konfigurasi pelatihan'],
+ history:[1,'pulse','Riwayat pelatihan','Riwayat pelatihan'],
+ comparison:[2,'chart','Perbandingan','Perbandingan model'],
+ classes:[2,'dot','Kinerja per kelas','Kinerja per kelas'],
+ matrix:[2,'matrix','Matriks konfusi','Confusion Matrix — Matriks Konfusi'],
+ curves:[2,'curve','ROC dan kalibrasi','ROC, presisi–recall, dan kalibrasi'],
+ external:[2,'globe','Uji eksternal','Validasi eksternal ISIC'],
+ explorer:[3,'scan','Eksplorasi XAI','Di balik prediksi model'],
+ xai:[3,'target','Evaluasi XAI','Evaluasi kuantitatif XAI'],
+ tradeoff:[3,'compare','Perbandingan XAI','Perbandingan metode XAI'],
+ findings:[4,'spark','Temuan','Temuan penelitian'],
+ limitations:[4,'info','Keterbatasan','Keterbatasan dan arah riset'],
+ methodology:[4,'book','Metode dan referensi','Metodologi dan referensi'],
+ artifacts:[4,'folder','Artefak riset','Artefak dan reproduksibilitas'],
+ about:[4,'user','Tentang penelitian','Tentang penelitian']
 }
-function xai(){
- const o=D.external_xai_examples[explain], panels=['Citra acuan','Grad-CAM++','LIME','Partition SHAP']
- const data=xgroup==='all'?D.xai_macro:D.xai_per_class.filter(v=>v.class_id===+xgroup)
- return `<article class="box xai">${title('Penjelasan visual · A2',o.isic_id+' · ISIC Archive · CC0',segment([1,0],'xai',explain,['Melanoma','Nevus']))}
- <div class="panels">${panels.map((s,i)=>`<div><div class="frame"><img src="${png(o.isic_id+'.png')}" alt="${s} · ${o.reference}" style="left:-${[65,501,937,1372][i]/382*100}%"></div><b>${s}</b></div>`).join('')}</div>
- ${notice(`Acuan <b>${o.reference}</b>. Model A2 memprediksi <b>${o.target}</b> dengan skor ${pct(o.probability)}. Peta menjelaskan prediksi yang keliru ini.`,'warn')}
- <div class="explain">${[['Grad-CAM++','Bagian yang lebih terang menunjukkan aktivasi lebih tinggi pada lapisan fitur terpilih.'],['LIME','Segmen merah mendukung prediksi dan biru menentangnya. Kecocokan lokal R² sebesar '+dec(o.lime_r2,3)+'.'],['Partition SHAP','Merah dan biru menandai kontribusi positif dan negatif dari kelompok piksel terhadap skor prediksi.']].map(([s,v])=>`<div><h3>${s}</h3><p>${v}</p></div>`).join('')}</div>
- <div class="section"><p>Skala berbeda di setiap panel. Dua contoh dipilih berdasarkan urutan ID.</p>${btn('panel:'+o.isic_id,'Unduh panel '+ic('download',16),'link')}</div>
- </article><article class="box">${title('Evaluasi XAI internal','20 citra internal · 2 per kelas · 5 seed. Terpisah dari contoh eksternal.',`<select aria-label="Kelas XAI" id="xgroup"><option value="all">Semua kelas</option>${opts(short,xgroup)}</select>`)}
- ${table(['Model','Metode','Fidelity Δ','ρ ulangan','ρ kecerahan','Waktu (d)'],data.map(d=>[d.model,d.method,dec(d.fidelity_advantage),dec(d.repeat_rho),dec(d.brightness_rho),dec(d.seconds,3)]))}
- <p>Fidelity Δ membandingkan penurunan probabilitas saat area penting ditutup dengan kontrol acak seukuran. Nilai positif berarti dampaknya lebih besar. Korelasi peringkat ρ mendekati 1 menunjukkan urutan yang lebih stabil. Waktu rata-rata dalam detik pada perangkat penelitian.</p></article>`
+const urls={git:'https://github.com/TegarReskiPratama/dermalens-convnext-xai',co:'https://codeocean.com/capsule/3446858/tree/v1',doi:'https://doi.org/10.24433/CO.5886613.v1',data:'https://www.kaggle.com/datasets/ismailpromus/skin-diseases-image-dataset/data',isic:'https://www.isic-archive.com/',cc:'https://creativecommons.org/licenses/by/4.0/'}
+const disclaimer='DermaLens merupakan platform visualisasi hasil penelitian klasifikasi penyakit kulit berbasis Artificial Intelligence dan Explainable AI. Platform ini dikembangkan untuk tujuan akademik dan penelitian, bukan sebagai alat diagnosis medis atau pengganti pemeriksaan tenaga kesehatan.'
+const study='Klasifikasi Penyakit Kulit Menggunakan Arsitektur ConvNeXt dan Explainable Artificial Intelligence'
+const classes=['Atopic Dermatitis','Basal Cell Carcinoma','Benign Keratosis-like Lesions','Eczema','Melanocytic Nevi','Melanoma','Psoriasis and Related Diseases','Seborrheic Keratoses and Other Benign Tumors','Tinea and Other Fungal Infections','Warts and Other Viral Infections']
+const colors=Object.fromEntries(keys.map(k=>[k,'var(--'+k.toLowerCase()+')']))
+const full=id=>(id[0]==='A'?'Original':'Watermark Guard')+' – '+(id[1]==='1'?'Head-Only':'Partial Fine-Tuning')+' ('+id+')'
+const best=D.comparison_models.find(x=>x.rank_validation===1).model
+const ordered=[...D.comparison_models].sort((a,b)=>a.rank_validation-b.rank_validation)
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const png=file=>'app/static/'+encodeURIComponent(file)
+const link=(url,label,style='',ico='external')=>`<a class="${style}" href="${url}" target="_blank" rel="noopener noreferrer">${label}${ico?ic(ico,15):''}</a>`
+const modelName=k=>`<span class="model-key"><i style="background:${colors[k]}"></i>${full(k)}</span>`
+const sets={all_metrics:'Seluruh metrik uji',resolutions:'Resolusi citra',probes:'Uji perturbasi',contrasts:'Kontras eksperimen',xai_fit:'Kecocokan lokal',
+ comparison_models:'Perbandingan internal',metrics:'Metrik tambahan',per_class:'Metrik per kelas',confusion_matrices:'Matriks internal',curves:'Titik ROC dan presisi–recall',calibration:'Kalibrasi',class_counts:'Pembagian citra',external_comparison:'Hasil eksternal',external_predictions:'Prediksi eksternal',external_classification_report:'Metrik eksternal',external_confusion_matrices:'Matriks eksternal',manifest:'Sumber citra ISIC',xai_macro:'XAI internal',xai_per_class:'XAI per kelas',external_xai_examples:'XAI eksternal',history:'Riwayat pelatihan',config:'Konfigurasi',dataset:'Audit kelas',guard:'Ringkasan Guard',audit:'Audit citra',environment:'Lingkungan eksperimen',xai_fraction:'XAI per fraksi',xai_seed:'XAI per seed'
 }
-function methods(){
- const sum=k=>amount(cls.reduce((v,c)=>v+c[k],0))
- return `<article class="box intro">${chip('Universitas Muhammadiyah Malang')}<h2>Klasifikasi Penyakit Kulit Menggunakan Arsitektur ConvNeXt dan Explainable Artificial Intelligence</h2><p>Tegar Reski Pratama · Agus Eko Minarno</p>
- <div class="links"><a href="https://codeocean.com/capsule/5886613/tree" target="_blank" rel="noopener">Code Ocean · 5886613 ${ic('external',14)}</a><a href="https://github.com/TegarReskiPratama/dermalens-convnext-xai" target="_blank" rel="noopener">Kode dashboard ${ic('external',14)}</a></div></article>
- <article class="box">${title('Prosedur penelitian')}
- ${[['Audit dan pembagian data','Berkas diperiksa untuk mendeteksi duplikasi sebelum pembagian berbasis kelompok. Empat konfigurasi memakai pembagian data yang sama.'],['Prapemrosesan','Orientasi EXIF dikoreksi. Citra RGB diubah ke 224 × 224 piksel secara bilinear, dibagi 255, dan dinormalisasi dengan rerata (0,485 / 0,456 / 0,406) serta simpangan baku (0,229 / 0,224 / 0,225). Augmentasi hanya saat pelatihan.'],['Pelatihan ConvNeXt-Tiny','A1 dan A2 memakai jaringan asli. B1 dan B2 memakai masker fitur guard dari data latih. Angka 1 menandai pelatihan kepala klasifikasi saja. Angka 2 menandai fine-tuning parsial.'],['Pemilihan dan evaluasi','A2 dipilih berdasarkan F1 makro validasi pada epoch 13. Prediksi adalah kelas dengan skor tertinggi. Inferensi ulang lokal memberi label yang sama dengan arsip untuk setiap citra uji internal pada keempat model.'],['Uji eksternal eksploratif','20 citra ISIC CC0 disaring terhadap ID, SHA-256, dan kemiripan perseptual berkas sumber. Pemisahan per pasien belum dipastikan. Semua model gagal mengenali 10 melanoma eksternal. Median luminans melanoma internal 176,85 dan eksternal 145,27 pada skala 0–255. Perbedaan ini belum membuktikan penyebab kegagalan.']].map(([s,v],i)=>`<div class="step"><span>0${i+1}</span><div><h3>${s}</h3><p>${v}</p></div></div>`).join('')}</article>
- <article class="box">${title('Komposisi data internal','Jumlah citra sesudah pembagian kelompok.')}
- ${table(['Kelas','Latih','Validasi','Uji'],[...cls.map(c=>[c.name,amount(c.train),amount(c.validation),amount(c.test)]),['Total',sum('train'),sum('validation'),sum('test')]])}
- ${notice('DermaLens menampilkan hasil penelitian tersimpan. Aplikasi ini tidak menerima foto pasien atau menjalankan diagnosis. Bobot, citra internal, indeks sampel, dan fitur privat tidak disertakan.')}
- <p>Kontribusi data penelitian dan visualisasi oleh Tegar Reski Pratama dan Agus Eko Minarno · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Grafik disusun ulang untuk dashboard. Citra eksternal berasal dari ISIC Archive · CC0. Sumber tiap foto tersedia di galeri dan berkas manifest.</p></article>`
-}
-const datasets={comparison_models:'Perbandingan internal',per_class:'Metrik per kelas',confusion_matrices:'Matriks internal',class_counts:'Pembagian citra',external_comparison:'Hasil eksternal',external_predictions:'Prediksi eksternal',external_classification_report:'Metrik eksternal',external_confusion_matrices:'Matriks eksternal',manifest:'Sumber citra ISIC',xai_macro:'XAI internal',xai_per_class:'XAI per kelas',external_xai_examples:'XAI eksternal'}
-const findings=[['Bagaimana akurasi model A2?','3.226 dari 3.961 prediksi internal benar (81,44%).','modelA2:0'],['Model mana yang dipilih?','A2 meraih F1 makro validasi tertinggi, 0,7536.','page:1'],['Berapa melanoma yang dikenali A2?','454 dari 470 melanoma internal. Lihat matriks kesalahan.','mel:5'],['Bagaimana pada foto eksternal?','Keempat model melewatkan seluruh 10 melanoma ISIC.','page:3'],['Mengapa prediksi bisa salah?','Jelajahi contoh Grad-CAM++, LIME, dan SHAP.','page:4'],['Bagaimana model dilatih?','Data, prapemrosesan, dan prosedur uji.','page:5']]
-function search(q=''){
- const list=findings.filter(t=>q.toLowerCase().trim().split(/\s+/).every(w=>t.slice(0,2).join(' ').toLowerCase().includes(w)))
- root.querySelector('#hits').innerHTML=list.map(([s,v,a])=>btn(a,`<div><b>${s}</b><p>${v}</p></div>${ic('chev')}`,'hit')).join('')||'<p>Coba kata “akurasi”, “melanoma”, atau “SHAP”.</p>'
-}
-function modal(kind){
- const dialog=root.querySelector('dialog')
- dialog.innerHTML=title(kind==='search'?'Cari temuan':'Unduh data',kind==='search'?'Telusuri pertanyaan dan hasil penelitian.':'Pilih tabel CSV untuk semua model.',btn('close',ic('close'),'icon','Tutup'))+
- (kind==='search'?'<input id="query" placeholder="Cari akurasi, melanoma, SHAP…" aria-label="Cari temuan"><div id="hits"></div>':`<div class="downloads">${Object.entries(datasets).map(([k,t])=>btn('csv:'+k,t+ic('download',16),'hit')).join('')}</div>`)
- dialog.showModal()
- if(kind==='search'){search();root.querySelector('#query').focus()}
+function preference(k,fallback){try{return localStorage.getItem('dl2_'+k)||fallback}catch{return fallback}}
+function persist(k,v){try{localStorage.setItem('dl2_'+k,v)}catch{}}
+const osLight=matchMedia('(prefers-color-scheme:light)'),lowMotion=matchMedia('(prefers-reduced-motion:reduce)'),small=matchMedia('(max-width:1050px)')
+let theme=preference('theme','dark'),reduce=preference('motion','system'),compact=preference('compact','0')==='1'
+let page='home',model=best,observer=null,dispose=[],drawer=false,seen=new Set(),previous=''
+const modelPages='architecture guard config history comparison classes matrix curves external xai tradeoff'.split(' ')
+function appearance(){
+ root.dataset.theme=theme==='system'?(osLight.matches?'light':'dark'):theme
+ root.dataset.motion=reduce==='off'||lowMotion.matches?'off':'on'
 }
 function save(file,url){
  const a=document.createElement('a');a.download=file;a.href=url;root.append(a);a.click();a.remove()
 }
+function blobFile(file,blob){const u=URL.createObjectURL(blob);save(file,u);setTimeout(()=>URL.revokeObjectURL(u),5000)}
+function exportRows(k){
+ const rows=k==='all_metrics'?D.comparison_models.map(r=>({...r,...by('metrics',r.model)[0]})):(D[k]||[])
+ return rows.map(r=>({...r,...(keys.includes(r.model)?{model_name:full(r.model)}:{}),
+  ...(k==='external_xai_examples'?{model:'A2',model_name:full('A2')}:{}),
+  ...(k==='curves'?evCoordinates(r):{}),
+  ...(classes[r.class_id]?{class_label:classes[r.class_id]}:{})}))
+}
 function csv(k){
- const rows=D[k],cols=Object.keys(rows[0]),quote=x=>'"'+String(x??'').replaceAll('"','""')+'"'
+ const rows=exportRows(k)
+ if(!rows.length)return openModal('Data tidak tersedia',notice('Tabel ini tidak tersedia dalam rilis penelitian.'))
+ const cols=[...new Set(rows.flatMap(Object.keys))], quote=v=>'"'+String(typeof v==='object'&&v!==null?JSON.stringify(v):v??'').replaceAll('"','""')+'"'
  const txt=[cols,...rows.map(o=>cols.map(h=>o[h]))].map(r=>r.map(quote).join(',')).join('\r\n')
- const url=URL.createObjectURL(new Blob(['\ufeff'+txt],{type:'text/csv;charset=utf-8'}))
- save('DermaLens_'+k+'.csv',url);setTimeout(()=>URL.revokeObjectURL(url),2000)
+ blobFile('DermaLens_'+k+'.csv',new Blob(['\ufeff'+txt],{type:'text/csv;charset=utf-8'}))
+}
+function saveChart(svg,name,format='svg'){
+ if(!svg)return
+ const copy=svg.cloneNode(true)
+ const nodes=[svg,...svg.querySelectorAll('*')]
+ ;[copy,...copy.querySelectorAll('*')].forEach((n,i)=>{
+  const st=getComputedStyle(nodes[i])
+  n.removeAttribute('style')
+  for(const prop of ['color','fill','stroke','stroke-width','stroke-linejoin','stroke-linecap','font-size','font-weight','text-anchor','dominant-baseline','fill-opacity','stroke-opacity','opacity','stop-color','stop-opacity'])n.style.setProperty(prop,st.getPropertyValue(prop))
+  n.style.fontFamily='Arial, sans-serif'
+  if(n.hasAttribute('stroke-dasharray')&&n.hasAttribute('pathLength'))n.removeAttribute('stroke-dasharray')
+ })
+ let {width:w,height:h}=svg.viewBox.baseVal
+ if(!w||!h){w=svg.clientWidth||960;h=svg.clientHeight||520}
+ copy.setAttribute('width',w);copy.setAttribute('height',h)
+ const rect=document.createElementNS('http://www.w3.org/2000/svg','rect')
+ rect.setAttribute('width','100%');rect.setAttribute('height','100%');rect.setAttribute('fill',getComputedStyle(root).getPropertyValue('--box').trim())
+ copy.prepend(rect)
+ const xml=new XMLSerializer().serializeToString(copy)
+ const blob=new Blob([xml],{type:'image/svg+xml;charset=utf-8'})
+ if(format==='svg')return blobFile(name+'.svg',blob)
+ const u=URL.createObjectURL(blob),image=new Image()
+ image.onload=()=>{
+  const c=document.createElement('canvas');c.width=w*2;c.height=h*2
+  c.getContext('2d').drawImage(image,0,0,c.width,c.height);URL.revokeObjectURL(u)
+  c.toBlob(b=>{if(b)blobFile(name+'.png',b)})
+ }
+ image.onerror=()=>{URL.revokeObjectURL(u);openModal('Ekspor PNG gagal',notice('Gunakan pilihan SVG untuk menyimpan grafik.'))}
+ image.src=u
+}
+function openModal(text,html){
+ const d=root.querySelector('dialog')
+ d.innerHTML=title(text,'',btn('close',ic('close'),'icon','Tutup'))+html
+ d.setAttribute('aria-label',text); if(!d.open)d.showModal()
+ d.scrollTop=0
+}
+function downloads(){
+ openModal('Unduh artefak',`<div class="actions"><a class="primary" href="app/static/DermaLens.pdf" download>${ic('download',16)} Ringkasan PDF</a>${btn('json','Semua tabel · JSON','outline')}</div><h3>Tabel CSV</h3><div class="downloads">${Object.entries(sets).filter(([k])=>D[k]?.length).map(([k,t])=>btn('csv:'+k,t+ic('download',15),'hit')).join('')}</div>`)
+}
+function settings(){
+ openModal('Tampilan',`<h3>Tema warna</h3>${segment(['dark','light','system'],'theme',theme,['Gelap','Terang','Sistem'])}<h3>Animasi</h3>${segment(['system','off'],'motion',reduce,['Ikuti sistem','Kurangi gerak'])}<p>Pilihan ini disimpan di peramban. Preferensi pengurangan gerak perangkat selalu dihormati.</p>`)
+}
+function search(q=''){
+ const all=[...Object.entries(pages).map(([id,[g,,s,h]])=>[s,groups[g]+' · '+h,'page:'+id]),
+ ...keys.map(k=>[full(k),'Akurasi '+pct(m(k).accuracy)+' · F1 validasi '+dec(m(k).val_macro_f1),'compare:'+k]),
+ ...classes.map((s,i)=>[s,short[i]+' · '+amount(cls[i].test)+' citra uji','class:'+i]),
+ ['Bagaimana akurasi model A2?',full(best)+' · '+amount(m(best).correct)+' dari '+amount(m(best).n_test)+' citra internal benar','compare:'+best],
+ ['Melanoma eksternal','0 dari 10 melanoma dikenali oleh setiap model pada sampel ISIC.','page:external'],
+ ['Grad-CAM++, LIME, Partition SHAP','Penjelasan visual pada citra eksternal ISIC','page:explorer'],
+ ['Fidelity, stabilitas dan waktu XAI','Evaluasi lima seed dan variasi fraksi piksel','page:xai'],
+ ['ROC AUC, precision recall, ECE, Brier Score, log loss','Probabilitas dan kalibrasi model','page:curves'],
+ ['Precision, recall dan F1-score','Metrik per kelas','page:classes'],
+ ['Watermark, duplikasi dan pHash','Pemeriksaan kualitas data','page:dataset'],
+ ['DOI 10.24433/CO.5886613.v1','Code Ocean dan cara mereproduksi hasil','page:artifacts'],
+ ['Learning rate, epoch, optimizer, batch size','Pengaturan eksperimen','page:config']]
+ const words=q.toLowerCase().trim().split(/\s+/)
+ const results=all.filter(t=>words.every(w=>t.slice(0,2).join(' ').toLowerCase().includes(w)))
+ root.querySelector('#hits').innerHTML=results.map(([s,v,a])=>btn(a,`<div><b>${s}</b><p>${v}</p></div>${ic('chev')}`,'hit')).join('')||'<p>Tidak ada hasil. Coba “melanoma”, “A2”, atau “SHAP”.</p>'
+}
+function selector(){
+ return `<label class="selector"><span style="background:${colors[model]}"></span><select id="model" aria-label="Pilih konfigurasi model">${keys.map(k=>`<option value="${k}" ${k===model?'selected':''}>${full(k)}</option>`).join('')}</select>${ic('chev',15)}</label>`
+}
+function navigation(){
+ return `<aside aria-label="Navigasi riset" id="sidebar">
+ <div class="brandline">${btn('page:home',logo+'<span>Derma<b>Lens</b></span>','brand','Beranda DermaLens')}${btn('menu',ic('panel'),'icon collapse','Ubah lebar menu')}${btn('menu',ic('close'),'icon mobile','Tutup menu')}</div>
+ <nav>${groups.map((group,i)=>`<div class="navgroup"><div class="navtitle">${group}</div>${Object.entries(pages).filter(([,v])=>v[0]===i).map(([id,[,icon,label]])=>btn('page:'+id,ic(icon,18)+'<span>'+label+'</span>',page===id?'selected':'',label)).join('')}</div>`).join('')}</nav>
+ ${btn('page:about','<span class="avatar">TR</span><span>Tegar Reski Pratama<small>Informatika · UMM</small></span>','profile','Profil peneliti')}</aside>`
+}
+function toolbar(){
+ return `<header>${btn('menu',ic('menu'),'icon mobile','Buka menu')}${btn('menu',ic('panel'),'icon expand','Perluas menu')}
+ <div class="crumb">${btn('page:home',ic('home',16),'','Beranda')}${ic('chev',13)}<span>${groups[pages[page][0]]}</span>${ic('chev',13)}<b>${pages[page][2]}</b></div>
+ ${btn('search',ic('search',17)+'<span>Cari di DermaLens</span><kbd>/</kbd>','find','Cari di DermaLens')}
+ ${btn('settings',ic('theme',19),'icon','Tema dan animasi')}
+ ${btn('download',ic('download',17)+'<span>Unduh data</span>','download','Unduh data')}</header>`
+}
+function footer(){
+ return `<footer><div><b>DermaLens 2.0</b> · Diperbarui 19 Desember 2026<br>Tegar Reski Pratama · Teknik Informatika · Universitas Muhammadiyah Malang</div>
+ <div class="actions">${link(urls.git,'GitHub')+link(urls.co,'Code Ocean')+link(urls.data,'Dataset')+btn('page:methodology','Referensi','link')}</div><p>${disclaimer}</p></footer>`
+}
+// @pages
+
+function content(){
+ switch(page){
+  case 'home':return homePage()
+  case 'pipeline':return pipelinePage()
+  case 'dataset':case 'architecture':case 'guard':case 'config':case 'history':return development(page)
+  case 'comparison':case 'classes':case 'matrix':case 'curves':return evaluations(page)
+  case 'external':case 'explorer':case 'xai':case 'tradeoff':return explainPage(page)
+  default:return library(page)
+ }
+}
+function effects(){
+ observer?.disconnect()
+ observer=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{
+  target.classList.toggle('visible',isIntersecting)
+  if(isIntersecting)target.classList.add('entered')
+ }),{threshold:0.04})
+ root.querySelectorAll('.reveal,.ambient').forEach(e=>observer.observe(e))
 }
 function render(top=false){
- const body=[overview,comparison,confusion,external,xai,methods][page]()
- root.innerHTML=`<div id="surface"><aside><div class="brand">${logo}Derma<span>Lens</span></div>
- <div class="navtitle">Analisis</div><nav>${nav.map(([k,s],i)=>(i===3?'<div class="navtitle">Eksplorasi</div>':'')+btn('page:'+i,ic(k,19)+s,page===i?'selected':'')).join('')}</nav>
- <div class="foot"><div class="tagline">${ic('info',16)}<div>Untuk penelitian<br><small>Tidak untuk diagnosis</small></div></div>
- <div class="profile"><span>TR</span><div>Tegar Reski Pratama<small>Informatika · UMM</small></div></div></div></aside>
- <div class="body"><header>${btn('menu',ic('menu'),'icon mobile','Buka navigasi')}<div class="crumb">${ic('folder',17)}ConvNeXt-Tiny ${ic('chev',14)}<b>${nav[page][1]}</b></div>
- ${btn('search',ic('search',17)+'<span>Cari temuan</span><kbd>/</kbd>','find','Cari temuan')+btn('download',ic('download',17)+'<span>Unduh data</span>','download','Unduh data')}</header>
- <main>${header()}${body}<footer>DermaLens · ConvNeXt-Tiny & XAI <span>Untuk penelitian · Tidak untuk diagnosis</span></footer></main></div></div><dialog></dialog>`
- if(top){root.scrollIntoView({block:'start',behavior:'instant'});root.querySelector('#surface').scrollTop=0}
+ const active=document.activeElement
+ const focus=active&&root.contains(active)?[active.id,active.dataset.do]:[]
+ const navScroll=root.querySelector('nav')?.scrollTop||0
+ const moved=page!==previous
+ dispose.splice(0).forEach(f=>f())
+ appearance()
+ const heading=page==='home'?'':`<div class="heading"><div><div class="eyebrow">${groups[pages[page][0]]}</div><h1>${pages[page][3]}</h1></div>${modelPages.includes(page)?selector():''}</div>`
+ root.innerHTML=`<div id="surface" class="${compact?'compact':''}">${navigation()}<div class="body">${toolbar()}<main tabindex="-1" class="${moved&&!seen.has(page)?'arrival':''}">${heading}${content()}${footer()}</main></div></div><dialog></dialog>`
+ root.dataset.page=page
+ root.classList.toggle('first-visit',!previous)
+ const nav=root.querySelector('nav'),sel=nav.querySelector('.selected')
+ nav.scrollTop=navScroll
+ sel?.setAttribute('aria-current','page')
+ if(sel&&(sel.offsetTop<nav.scrollTop||sel.offsetTop+sel.clientHeight>nav.scrollTop+nav.clientHeight))nav.scrollTop=sel.offsetTop-nav.clientHeight/2
+ const main=root.querySelector('main')
+ if(top||previous&&moved){root.scrollIntoView({block:'start',behavior:'instant'});main.focus({preventScroll:true})}
+ else if(!moved&&focus.some(Boolean)){
+  const dest=focus[0]?root.querySelector('#'+CSS.escape(focus[0])):root.querySelector('[data-do="'+CSS.escape(focus[1])+'"]')
+  dest?.focus({preventScroll:true})
+ }
+ if(page==='pipeline')mountPipeline()
+ if(pages[page][0]===1||page==='dataset')mountDevelopment(page)
+ if(['external','explorer','xai','tradeoff'].includes(page))mountExplain(page)
+ if(page==='curves')mountCurves()
+ if(page==='matrix')mountMatrix()
+ drawer=false;previous=page;seen.add(page);effects()
+}
+function menu(force){
+ const surf=root.querySelector('#surface')
+ if(!small.matches&&force===undefined){
+  compact=!compact;persist('compact',compact?'1':'0');surf.classList.toggle('compact',compact)
+  root.querySelector(compact?'.expand':'.collapse')?.focus()
+  return
+ }
+ drawer=force??!drawer
+ surf.classList.toggle('panel-open',drawer)
+ surf.querySelector('.body').inert=drawer
+ if(drawer)root.querySelector('.selected')?.focus()
+ else if(small.matches)root.querySelector('header .mobile')?.focus()
+}
+function showSearch(){
+ openModal('Cari di DermaLens','<input id="query" type="search" placeholder="Cari model, kelas, metrik, atau temuan…" aria-label="Kata kunci pencarian"><div id="hits"></div>')
+ search();root.querySelector('#query').focus()
 }
 root.onclick=e=>{
- const b=e.target.closest('[data-do]')
- if(!b){if(e.target.tagName==='DIALOG')e.target.close();else if(!e.target.closest('aside'))root.querySelector('aside').classList.remove('open');return}
- const [k,v]=b.dataset.do.split(':')
+ const button=e.target.closest('[data-do]')
+ if(!button){
+  if(e.target.tagName==='DIALOG'&&e.target===root.querySelector('dialog'))e.target.close()
+  if(drawer&&!e.target.closest('aside'))menu(false)
+  return
+ }
+ const [action,v,arg]=button.dataset.do.split(':')
  let top=false
- switch(k){
- case 'menu':return root.querySelector('aside').classList.toggle('open')
- case 'page':page=+v;top=true;break
- case 'model':model=v;break
- case 'modelA2':model='A2';page=0;top=true;break
- case 'mel':model='A2'
- case 'class':row=col=+v;top=page!==2;page=2;break
- case 'cell':[row,col]=v.split('-').map(Number);break
- case 'unit':unit=v;break
- case 'sample':sample=v;break
- case 'ex':explain=D.external_xai_examples.findIndex(o=>o.isic_id===v);page=4;top=true;break
- case 'xai':explain=+v;break
- case 'download':case 'search':return modal(k)
- case 'close':return root.querySelector('dialog').close()
+ switch(action){
+ case 'page':if(!Object.hasOwn(pages,v))return;page=v;top=true;break
+ case 'compare':model=v;page='comparison';top=true;break
+ case 'menu':return menu()
+ case 'settings':return settings()
+ case 'theme':case 'motion':{
+  if(action==='theme')theme=v;else reduce=v
+  persist(action,v);appearance();settings()
+  return root.querySelector('[data-do="'+action+':'+v+'"]')?.focus()
+ }
+ case 'search':return showSearch()
+ case 'download':return downloads()
  case 'csv':return csv(v)
- case 'panel':return save('A2_'+v+'.png',png(v+'.png'))
+ case 'json':return blobFile('DermaLens.json',new Blob([JSON.stringify(Object.fromEntries(Object.keys(D).map(k=>[k,exportRows(k)])))],{type:'application/json'}))
+ case 'close':return root.querySelector('dialog').close()
+ case 'scene':return jumpToScene(+v)
+ case 'stage':return detailStage(+v)
+ case 'class':evRow=evCol=+v;top=page!=='matrix';page='matrix';break
+ case 'unit':evUnit=v;break
+ case 'cell':evRow=+v;evCol=+arg;break
+ case 'metric':evMetric=v;render();root.querySelector('#evComparison').scrollIntoView({block:'start'});return
+ case 'chart':{
+  const name=v==='curveSVG'?evKind+(evKind==='cal'?'':'-kelas-'+evCurve):v==='compareSVG'?'perbandingan-'+evMetric:v
+  return saveChart(root.querySelector('#'+v),name,arg)
+ }
+ case 'expand':return expandPlot(v)
+ case 'matrixChart':return downloadMatrix(v)
+ case 'spot':homeStep=+v;return updateSpot()
+ default:return
  }
  render(top)
 }
-root.onchange=e=>{const x=e.target;if(x.id==='metric')metric=x.value;else if(x.id==='filter')filter=x.value;else if(x.id==='xgroup')xgroup=x.value;else return;render()}
+root.onchange=e=>{
+ const field=e.target
+ switch(field.id){
+ case 'model':model=field.value;break
+ case 'classMetric':evClassMetric=field.value;break
+ case 'classOrder':evOrder=field.value;break
+ case 'metricKey':evMetric=field.value;break
+ case 'curveClass':evCurve=+field.value;break
+ case 'curveKind':evKind=field.value;break
+ default:return
+ }
+ render()
+}
 root.oninput=e=>{if(e.target.id==='query')search(e.target.value)}
 const onKey=e=>{
  if(!root.isConnected)return
- if(e.key==='/'&&!root.querySelector('dialog').open&&!e.ctrlKey&&!e.metaKey){e.preventDefault();modal('search')}
- if(e.key==='Escape')root.querySelector('aside').classList.remove('open')
- if(e.key==='Enter'&&e.target.id==='query')root.querySelector('.hit')?.click()
+ if(e.key==='Escape'&&drawer){menu(false);return}
+ if(e.key==='Enter'&&e.target.id==='query'){root.querySelector('.hit')?.click();return}
+ if(e.target.closest?.('input,textarea,select,[contenteditable]')||root.querySelector('dialog')?.open)return
+ if(e.key==='/'||(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();showSearch()}
 }
+const closeDrawer=()=>{if(drawer)menu(false)}
+osLight.addEventListener('change',appearance);lowMotion.addEventListener('change',appearance);small.addEventListener('change',closeDrawer)
 document.addEventListener('keydown',onKey)
 render()
-return ()=>document.removeEventListener('keydown',onKey)
+return ()=>{
+ observer?.disconnect();dispose.splice(0).forEach(f=>f());document.removeEventListener('keydown',onKey)
+ osLight.removeEventListener('change',appearance);lowMotion.removeEventListener('change',appearance);small.removeEventListener('change',closeDrawer)
+}
 }

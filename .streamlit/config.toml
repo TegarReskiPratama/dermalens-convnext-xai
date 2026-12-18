@@ -1,6 +1,6 @@
 [theme]
 base = "dark"
-backgroundColor = "#10121c"
+backgroundColor = "#0b1020"
 secondaryBackgroundColor = "#181b29"
 primaryColor = "#b4a5fc"
 textColor = "#f7f8ff"
@@ -10,3 +10,7 @@ toolbarMode = "minimal"
 
 [browser]
 gatherUsageStats = false
+
+[server]
+enableStaticServing = true
+enableWebsocketCompression = true

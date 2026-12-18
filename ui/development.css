@@ -1,0 +1,256 @@
+/* Research and model development */
+#dl .dv-root {
+  display:grid; grid-template-columns:minmax(0,1fr); gap:20px; min-width:0;
+  container:dv / inline-size;
+}
+#dl .dv-panel {min-width:0}
+#dl .dv-panel .section {flex-wrap:wrap}
+#dl .dv-panel .section > * {max-width:100%}
+#dl .dv-root :is(dl,dt,dd) {margin:0; padding:0}
+#dl .dv-root .dv-note, #dl .dv-chart .dv-note {margin:14px 0 0; color:var(--muted); font-size:13px; line-height:1.68}
+#dl .dv-root .dv-note a {display:inline}
+#dl .dv-note a:hover {text-decoration:underline}
+#dl .dv-root .dv-note + .dv-note {margin-top:9px}
+#dl .dv-root .dv-note + .dv-stats {margin-top:20px}
+#dl .dv-panel .notice {margin-top:18px}
+#dl .dv-row, #dl .dv-tag, #dl .dv-tabs, #dl .dv-status, #dl .dv-tools, #dl .dv-legend, #dl .dv-reading, #dl .dv-readout div {
+  display:flex; flex-wrap:wrap; align-items:center; gap:10px
+}
+#dl .dv-row {justify-content:space-between}
+#dl .dv-tag {display:inline-flex; gap:7px; flex-wrap:nowrap; font-weight:600; line-height:1.6}
+#dl .dv-swatch {display:inline-block; width:9px; height:9px; border-radius:3px; flex:none}
+#dl .dv-root td .dv-tag {font-size:12px}
+#dl .dv-stack {display:grid; grid-template-columns:minmax(0,1fr); gap:18px}
+#dl .dv-duo, #dl .dv-process, #dl .dv-dist, #dl .dv-pixel, #dl .dv-compare, #dl .dv-branches {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px
+}
+#dl .dv-process {grid-template-columns:repeat(3,minmax(0,1fr)); margin-top:18px}
+#dl .dv-item {padding:14px 0 0; border-top:1px solid var(--line); font-size:13px}
+#dl .dv-item b {color:var(--violet)}
+#dl .dv-item .dv-note, #dl .dv-inspect .dv-note {margin-top:6px}
+#dl .dv-root .dv-stats {display:flex; flex-wrap:wrap; row-gap:18px; margin:0 0 18px}
+#dl .dv-stats>div {flex:1; border-left:1px solid var(--line); padding:0 20px; min-width:0}
+#dl .dv-stats>div:first-child {padding-left:0; border:0}
+#dl .dv-stats>div:last-child {padding-right:0}
+#dl .dv-stats dt {font-size:12px; color:var(--muted); font-weight:600}
+#dl .dv-stats dd {font-size:clamp(21px,2.15vw,31px); font-weight:730; letter-spacing:-.045em; line-height:1.2; margin:7px 0 2px}
+#dl .dv-stats>div:first-child dd:not(.dv-hint) {color:var(--violet)}
+#dl .dv-stats>div:last-child dd:not(.dv-hint) {color:var(--mint)}
+#dl .dv-stats .dv-hint {font-size:12px; color:var(--muted); font-weight:500; letter-spacing:0; line-height:1.4}
+#dl .dv-tabs {
+  display:inline-flex; width:fit-content; max-width:100%; padding:4px; gap:3px; background:var(--bg);
+  border-radius:12px; border:1px solid var(--line)
+}
+#dl .dv-tabs button, #dl .dv-tools button, #dl .dv-legend button {
+  justify-content:center; border-radius:8px; min-height:36px; font-size:12px; padding:7px 12px; color:var(--muted)
+}
+#dl .dv-tabs button:hover, #dl .dv-tools button:hover:not(:disabled), #dl .dv-legend button:hover:not(:disabled) {background:var(--inner); color:var(--fg)}
+#dl .dv-tabs button[aria-pressed=true] {background:var(--inner); box-shadow:inset 0 0 0 1px var(--line); color:var(--violet)}
+#dl .dv-fold {margin:16px 0 0; padding:14px 0 0; border-top:1px solid var(--line); font-size:13px}
+#dl .dv-fold summary {color:var(--violet); font-weight:650; cursor:pointer; padding:6px 0}
+#dl .dv-fold summary:focus-visible, #dl .dv-plot:focus-visible {outline:2px solid var(--mint); outline-offset:2px}
+#dl .dv-fold summary::marker {color:var(--violet)}
+#dl .dv-fold + .dv-item {margin-top:16px}
+#dl .dv-track {display:flex; gap:0; width:100%; height:13px; border-radius:4px; overflow:hidden; background:var(--inner)}
+#dl .dv-track i {display:block; height:100%; flex:none}
+
+/* Dataset */
+#dl .dv-dist {grid-template-columns:minmax(0,1.75fr) minmax(310px,1fr)}
+#dl .dv-dist>.dv-panel {display:flex; flex-direction:column}
+#dl .dv-fig {display:flex; flex-direction:column; flex:1}
+#dl .dv-bars {display:grid; flex:1; gap:3px}
+#dl .dv-bars button {
+  display:grid; grid-template-columns:minmax(145px,35%) 1fr 42px; gap:14px; width:100%;
+  padding:7px 9px; font-size:12px; font-weight:550; border-radius:9px; min-height:39px; color:var(--fg)
+}
+#dl .dv-bars button:hover {background:color-mix(in srgb,var(--violet) 7%,transparent)}
+#dl .dv-bars button[aria-pressed=true] {background:color-mix(in srgb,var(--violet) 12%,transparent)}
+#dl .dv-bars button[aria-pressed=true] span:first-child {color:var(--violet); font-weight:700}
+#dl .dv-bars b {text-align:right}
+#dl .dv-readout {margin-top:14px; padding:13px 15px; border-radius:11px; background:var(--inner); font-size:13px}
+#dl .dv-readout div {margin-top:6px; column-gap:20px; color:var(--muted); font-size:12px}
+#dl .dv-readout .dv-tag {margin-right:3px}
+#dl .dv-donut {display:grid; place-items:center; margin:0 auto 12px; width:clamp(145px,17cqw,200px)}
+#dl .dv-donut svg {width:100%; height:auto}
+#dl .dv-root .dv-key {margin:12px 0 0}
+#dl .dv-key>div, #dl .dv-device>div {display:grid; grid-template-columns:minmax(0,1fr) auto 59px; align-items:center; gap:12px; padding:7px 0; font-size:12px}
+#dl .dv-key dd {text-align:right; font-weight:700; font-size:13px}
+#dl .dv-key dd:last-child {font-size:12px; font-weight:500; color:var(--muted)}
+#dl .dv-res {display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:14px}
+#dl .dv-res>div {display:grid; place-items:center; align-content:start; gap:6px; color:var(--muted); font-size:12px; text-align:center}
+#dl .dv-res svg {width:min(86px,100%); display:block}
+#dl .dv-pixel {grid-template-columns:minmax(165px,224px) minmax(0,1fr); gap:clamp(20px,4vw,56px); align-items:center}
+#dl .dv-img {display:grid; justify-items:center; gap:8px; max-width:224px}
+#dl .dv-img a {font-size:12px}
+#dl .dv-pick {position:relative; display:block; width:100%; border-radius:12px; overflow:hidden; cursor:crosshair}
+#dl .dv-pick img {display:block; width:100%; height:auto; aspect-ratio:1}
+#dl .dv-pick i {
+  position:absolute; top:var(--y,50%); left:var(--x,50%); width:15px; height:15px; transform:translate(-50%,-50%);
+  border-radius:50%; border:2px solid #fff; box-shadow:0 0 0 1px #161826,inset 0 0 0 1px #161826
+}
+#dl .dv-rgb>b {display:flex; align-items:center; gap:9px}
+#dl .dv-rgb .dv-swatch {width:20px; height:20px; border-radius:5px; box-shadow:0 0 0 1px var(--line)}
+#dl .dv-rgb table {min-width:0; width:100%; font-size:12px}
+#dl .dv-rgb :is(th,td) {padding:7px 6px; text-align:right}
+#dl .dv-rgb :is(th,td):first-child {text-align:left}
+
+/* Architecture and Guard */
+#dl .dv-status {font-size:12px; color:var(--muted); gap:8px 18px; margin-bottom:13px}
+#dl .dv-flow, #dl .dv-lane {
+  display:grid; grid-template-columns:repeat(var(--count,5),minmax(0,1fr)); gap:7px; padding:13px 4px;
+  background-image:radial-gradient(circle,color-mix(in srgb,var(--line) 63%,transparent) 1px,transparent 1px);
+  background-size:14px 14px
+}
+#dl .dv-stage, #dl .dv-lane>div {position:relative; display:flex; flex-direction:column; gap:4px; padding:10px 2px; align-items:center; justify-content:flex-start; font-size:12px; text-align:center; border-radius:12px}
+#dl .dv-stage {border:1px solid transparent}
+#dl .dv-stage:hover {background:color-mix(in srgb,var(--tone) 6%,transparent)}
+#dl .dv-stage[aria-pressed=true] {
+  border-color:color-mix(in srgb,var(--tone) 58%,transparent); background:color-mix(in srgb,var(--tone) 9%,transparent)
+}
+#dl .dv-ordinal {color:var(--muted); line-height:1; font-size:11px; letter-spacing:.06em; font-weight:600}
+#dl .dv-stage[aria-pressed=true] :is(.dv-ordinal,b) {color:var(--tone)}
+#dl .dv-art {display:grid; width:100%; place-items:center; color:var(--tone); transition:transform .2s ease}
+#dl .dv-stage:hover .dv-art, #dl .dv-stage:focus-visible .dv-art {transform:translateY(-3px)}
+#dl .dv-art svg {display:block; width:100%; max-width:130px; height:auto; overflow:visible}
+#dl .dv-arrow {position:absolute; display:block; z-index:1; top:42%; left:90%; width:28%; max-width:36px; color:var(--muted)}
+#dl .dv-arrow svg {width:100%; display:block}
+#dl .dv-shape {font-size:11px; color:var(--muted); line-height:1.4; white-space:nowrap}
+#dl .dv-inspect {display:grid; grid-template-columns:minmax(125px,.28fr) 1fr; gap:18px; border:1px solid var(--line); background:var(--inner); padding:17px 20px; border-radius:12px; margin-top:8px}
+#dl .dv-inspect .dv-tag {display:flex; margin-top:6px; font-size:12px; color:var(--muted)}
+#dl .dv-inspect>div:first-child b {color:var(--tone); font-size:15px}
+#dl .dv-compare {border-top:1px solid var(--line); padding-top:18px; font-size:13px}
+#dl .dv-compare .dv-track {margin-top:14px; height:10px}
+#dl .dv-compare .dv-row {align-items:flex-start; flex-direction:column; gap:4px}
+#dl .dv-branches {gap:14px}
+#dl .dv-branch {border-radius:14px; border:1px solid var(--line); padding:18px; font-size:13px}
+#dl .dv-branch.dv-active {border-color:color-mix(in srgb,var(--tone) 46%,transparent); background:color-mix(in srgb,var(--tone) 6%,transparent)}
+#dl .dv-branch .dv-note {margin-top:5px}
+#dl .dv-lane {gap:4px; padding:16px 0 12px}
+#dl .dv-lane>div {padding:0; font-size:11px}
+#dl .dv-lane .dv-arrow {top:34%}
+#dl .dv-lane b {line-height:1.5; overflow-wrap:anywhere}
+
+/* Configuration */
+#dl .dv-spec>div {display:grid; grid-template-columns:1fr 1.1fr 1.1fr; border-top:1px solid var(--line); font-size:13px}
+#dl .dv-spec>div.dv-head {border:0; font-size:12px; color:var(--muted)}
+#dl .dv-head .dv-chosen {font-weight:700; color:var(--fg); border-radius:10px 10px 0 0}
+#dl .dv-spec>div>span, #dl .dv-spec button {padding:12px 16px; overflow-wrap:anywhere; align-content:center}
+#dl .dv-spec>div>span:first-child, #dl .dv-spec button {padding-left:0}
+#dl .dv-spec .dv-chosen {background:color-mix(in srgb,var(--accent) 8%,transparent)}
+#dl .dv-spec>div>span small {display:none}
+#dl .dv-spec button {font-weight:600; width:100%; justify-content:space-between}
+#dl .dv-spec button span {
+  display:grid; place-items:center; flex:none; border:1px solid var(--muted); color:var(--muted);
+  border-radius:50%; width:17px; height:17px; font-size:11px; line-height:1
+}
+#dl .dv-spec button:hover, #dl .dv-spec button[aria-expanded=true] {color:var(--violet)}
+#dl .dv-spec button[aria-expanded=true] span {border-color:var(--violet); color:var(--violet)}
+#dl .dv-explain {grid-column:1/-1; padding:12px 16px; background:var(--inner); color:var(--muted); border-radius:9px; margin:4px 0 12px}
+#dl .dv-device>div {grid-template-columns:100px 1fr; border-bottom:1px solid var(--line)}
+#dl .dv-device dt {color:var(--muted)}
+#dl .dv-device dd {font-weight:650; overflow-wrap:anywhere}
+#dl .dv-device>div:last-child {border:0}
+
+
+/* History */
+#dl .dv-chart {display:grid; grid-template-columns:minmax(0,1fr); gap:12px}
+#dl .dv-chart:fullscreen {padding:clamp(12px,3vw,48px); grid-auto-rows:max-content; overflow:auto; background:var(--box); color:var(--fg)}
+#dl .dv-chart [hidden] {display:none}
+#dl .dv-chart .dv-legend {gap:4px}
+#dl .dv-legend button {font-size:12px; padding:5px 9px; color:var(--fg); border:1px solid var(--line)}
+#dl .dv-legend button[aria-pressed=false] .dv-tag {text-decoration:line-through; color:var(--muted)}
+#dl .dv-legend button[aria-pressed=false] i {opacity:.45}
+#dl .dv-legend button:disabled {cursor:default}
+#dl .dv-tools {gap:5px}
+#dl .dv-tools button {border:1px solid var(--line); min-width:35px; font-size:12px; color:var(--fg); padding:5px 10px}
+#dl .dv-tools button:is([data-chart=plus],[data-chart=minus]) {font-size:17px; line-height:1; font-weight:500}
+#dl .dv-tools button:disabled {opacity:.45; cursor:default}
+#dl .dv-plot {position:relative; min-width:0; max-width:100%; cursor:crosshair; border-radius:8px; touch-action:pan-y; user-select:none}
+#dl .dv-plot svg {display:block; width:100%; height:auto; pointer-events:none}
+#dl .dv-plot text {font-family:inherit; font-variant-numeric:tabular-nums}
+#dl .dv-hover {
+  position:absolute; pointer-events:none; top:24%; padding:12px 15px; font-size:12px;
+  background:var(--inner); border:1px solid var(--line); border-radius:12px; box-shadow:0 10px 20px #0002
+}
+#dl .dv-hover>span {display:flex; align-items:center; gap:8px; justify-content:space-between; margin-top:5px}
+#dl .dv-reading {padding:11px 14px; background:var(--inner); border-radius:12px; font-size:13px; gap:8px 19px; min-height:48px}
+#dl .dv-reading>span {white-space:nowrap}
+#dl .dv-reading .dv-tag {color:var(--muted); margin-right:5px}
+#dl .dv-chart .dv-note {margin:0; font-size:12px}
+#dl dialog:has(.dv-chart) {width:min(1340px,97vw); max-width:97vw; max-height:96dvh}
+@keyframes dv-draw {from {stroke-dashoffset:1} to {stroke-dashoffset:0}}
+@keyframes dv-mask {from {opacity:0} to {opacity:1}}
+@media (prefers-reduced-motion:no-preference) {
+  #dl:not([data-motion=off]) .dv-path {stroke-dasharray:1; animation:dv-draw .7s cubic-bezier(.22,.61,.36,1) both}
+  #dl:not([data-motion=off]) .dv-mask {animation:dv-mask .55s ease-out .15s both}
+}
+
+/* Reflow the diagram in reading order as the content column narrows. */
+@container dv (max-width:970px) {
+  #dl .dv-dist, #dl .dv-branches {grid-template-columns:minmax(0,1fr)}
+  #dl .dv-stack {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #dl .dv-flow {grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px}
+  #dl .dv-stage {display:grid; grid-template-columns:minmax(50px,44%) auto; grid-template-rows:repeat(3,auto); gap:3px 10px; padding:10px; text-align:left}
+  #dl .dv-stage .dv-art {grid-area:1/1/4/2}
+  #dl .dv-stage .dv-art svg {max-width:88px}
+  #dl .dv-stage .dv-ordinal {align-self:end}
+  #dl .dv-stage .dv-shape {align-self:start}
+  #dl .dv-stage:nth-child(3n) .dv-arrow {display:none}
+  #dl .dv-stage .dv-arrow {width:9%; left:98%; top:47%}
+  #dl .dv-lane .dv-art svg {max-width:100px}
+  #dl .dv-lane .dv-arrow {left:91%}
+  #dl .dv-lane>div {font-size:12px}
+}
+@container dv (max-width:730px) {
+  #dl .dv-duo, #dl .dv-process, #dl .dv-compare {grid-template-columns:minmax(0,1fr); gap:16px}
+  #dl .dv-stage {display:flex; align-items:center; gap:4px; padding:9px 4px; text-align:center}
+  #dl .dv-stage :is(.dv-ordinal,.dv-shape) {align-self:center}
+  #dl .dv-stage .dv-art svg {max-width:75px}
+  #dl .dv-stage .dv-arrow {width:18%; left:95%}
+  #dl .dv-stats>div {flex:0 0 50%; padding:0 8px 0 14px}
+  #dl .dv-stats>div:nth-child(odd) {padding-left:0; border:0}
+  #dl .dv-stats>div:has(+div:last-child):first-child, #dl .dv-stats>div:nth-child(3):last-child {flex:1 0 100%}
+  #dl .dv-stats dd {font-size:22px}
+  #dl .dv-res {grid-template-columns:repeat(3,minmax(0,1fr))}
+  #dl .dv-spec>div {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #dl .dv-spec>div.dv-head {display:none}
+  #dl .dv-spec button {grid-column:1/-1; padding:10px 0}
+  #dl .dv-spec>div>span {padding:10px 9px; font-size:12px}
+  #dl .dv-spec>div>span small {display:block; font-weight:600; font-size:11px; margin-bottom:4px}
+}
+@container dv (max-width:615px) {
+  #dl .dv-pixel,#dl .dv-stack {grid-template-columns:minmax(0,1fr)}
+  #dl .dv-img {margin:auto}
+  #dl .dv-inspect {grid-template-columns:minmax(0,1fr); gap:10px; padding:14px}
+  #dl .dv-inspect>div:first-child {display:flex; justify-content:space-between; flex-wrap:wrap; gap:4px}
+  #dl .dv-inspect .dv-tag {margin:0}
+  #dl .dv-bars button {grid-template-columns:minmax(0,1fr) auto; gap:5px 10px; padding:7px; font-size:12px}
+  #dl .dv-bars .dv-track {grid-area:2/1/3/3; height:10px}
+  #dl .dv-readout div {gap:6px 14px}
+  #dl .dv-res {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #dl .dv-tag {font-size:12px}
+  #dl .dv-branch {padding:12px}
+  #dl .dv-lane {gap:2px}
+  #dl .dv-lane>div {font-size:11px}
+  #dl .dv-lane .dv-arrow {top:27%}
+  #dl .dv-inspect .dv-note {line-height:1.55}
+}
+@container dv (max-width:470px) {
+  #dl .dv-stats dd {font-size:19px}
+  #dl .dv-stats dt,#dl .dv-stats .dv-hint {font-size:11px}
+  #dl .dv-lane {grid-template-columns:minmax(0,1fr); padding:4px 0}
+  #dl .dv-lane>div {display:flex; flex-direction:row; justify-content:flex-start; gap:18px; text-align:left; font-size:12px; padding:2px 0}
+  #dl .dv-lane .dv-art {width:52px; margin-left:18px}
+  #dl .dv-lane .dv-arrow {left:42px; top:95%; transform:rotate(90deg); width:11px}
+  #dl .dv-flow {gap:6px; padding:8px 0}
+  #dl .dv-stage {font-size:11px; padding:8px 0}
+  #dl .dv-stage .dv-arrow {width:20%; left:93%}
+  #dl .dv-key>div {gap:5px}
+  #dl .dv-readout div {display:grid; gap:4px}
+  #dl .dv-readout div>span {display:flex; justify-content:space-between}
+  #dl .dv-rgb :is(td,th) {padding:5px 2px; font-size:11px}
+  #dl .dv-tools button, #dl .dv-tabs button {padding:6px 9px; min-height:39px}
+}
+@media (prefers-reduced-motion:reduce) {
+  #dl .dv-art {transition:none}
+}
